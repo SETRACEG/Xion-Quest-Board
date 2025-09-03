@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  handle      String   @unique
+  xionAddress String?  @unique
+  xp          Int      @default(0)
+  createdAt   DateTime @default(now())
+  submissions Submission[]
+}
+
+model Quest {
+  id          String      @id @default(cuid())
+  title       String
+  description String
+  xp          Int          @default(10)
+  category    String       @default("general")
+  proofType   String       @default("link") // link | text | tx
+  live        Boolean      @default(true)
+  deadline    DateTime?
+  createdAt   DateTime     @default(now())
+  submissions Submission[]
+}
+
+model Submission {
+  id          String   @id @default(cuid())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String
+  quest       Quest    @relation(fields: [questId], references: [id])
+  questId     String
+  proof       String
+  status      String   @default("pending") // pending | approved | rejected
+  reviewerMsg String?
+  createdAt   DateTime @default(now())
+}
